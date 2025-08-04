@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Auth Starter Kit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Auth Starter Kit</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">Profile</a>
+                    </li>
+                </ul>
+                
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <img id="profile-picture" class="profile-picture" style="display: none; width: 32px; height: 32px;" alt="Profile">
+                            <span id="user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile.html">Edit Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="auth.logout()">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="welcome-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-4 mb-3">Welcome, <span id="user-name-display">User</span>!</h1>
+                        <p class="lead mb-4">You've successfully logged into the Auth Starter Kit. This is a secure, fullstack authentication system with JWT-based session management.</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">🔐 Secure Authentication</h5>
+                                        <p class="card-text">JWT tokens with HttpOnly cookies and bcrypt password hashing.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">📱 Profile Management</h5>
+                                        <p class="card-text">Update your profile with Cloudinary image uploads.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <a href="profile.html" class="btn btn-primary me-3">Edit Profile</a>
+                            <button class="btn btn-outline-secondary" onclick="auth.logout()">Logout</button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 text-center">
+                        <img id="profile-picture-large" class="profile-picture" style="width: 200px; height: 200px; display: none;" alt="Profile Picture">
+                        <div id="no-profile-pic" class="text-muted">
+                            <i class="bi bi-person-circle" style="font-size: 200px;"></i>
+                            <p>No profile picture</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">📧 Account Information</h5>
+                            <p class="card-text">
+                                <strong>Email:</strong> <span id="user-email-display">user@example.com</span><br>
+                                <strong>Member since:</strong> <span id="user-created">Loading...</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">🔧 Features</h5>
+                            <ul class="list-unstyled">
+                                <li>✅ JWT Authentication</li>
+                                <li>✅ Cookie-based Sessions</li>
+                                <li>✅ Profile Picture Upload</li>
+                                <li>✅ Secure Password Hashing</li>
+                                <li>✅ Responsive Design</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Update display elements
+        const updateDisplay = () => {
+            const nameElements = document.querySelectorAll('#user-name, #user-name-display');
+            const emailElements = document.querySelectorAll('#user-email-display');
+            const profilePicElements = document.querySelectorAll('#profile-picture, #profile-picture-large');
+            const noProfilePic = document.getElementById('no-profile-pic');
+            
+            if (auth.currentUser) {
+                nameElements.forEach(el => el.textContent = auth.currentUser.name);
+                emailElements.forEach(el => el.textContent = auth.currentUser.email);
+                
+                if (auth.currentUser.profilePicture) {
+                    profilePicElements.forEach(el => {
+                        el.src = auth.currentUser.profilePicture;
+                        el.style.display = 'block';
+                    });
+                    if (noProfilePic) noProfilePic.style.display = 'none';
+                } else {
+                    profilePicElements.forEach(el => el.style.display = 'none');
+                    if (noProfilePic) noProfilePic.style.display = 'block';
+                }
+                
+                // Format creation date
+                const createdDate = new Date(auth.currentUser.createdAt).toLocaleDateString();
+                document.getElementById('user-created').textContent = createdDate;
+            }
+        };
+        
+        // Update display when auth.js loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Wait for auth check to complete
+            await auth.checkAuth();
+            updateDisplay();
+        });
+    </script>
+</body>
+</html> 
